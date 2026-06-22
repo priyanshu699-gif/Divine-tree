@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>राधे राधे — Daily Affirmation</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:linear-gradient(160deg,#0D0A1E 0%,#1A0B2E 45%,#0D1A2E 100%);color:#FFF8F0;font-family:Georgia,serif;overflow-x:hidden}
+@keyframes float{from{transform:translateY(0) scale(1);opacity:.3}to{transform:translateY(-15px) scale(1.4);opacity:.7}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px var(--glow)}50%{box-shadow:0 0 45px var(--glow),0 0 70px var(--glow)}}
+
+#app{max-width:430px;margin:0 auto;padding:30px 18px 52px;position:relative;z-index:1}
+
+/* Header */
+#header{text-align:center;margin-bottom:32px}
+#lotus-wrap{margin-bottom:10px}
+#title{font-size:34px;font-weight:700;letter-spacing:7px;margin:0;
+  background:linear-gradient(135deg,#F5A623,#FFF8F0,#F5A623);
+  background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmer 4s linear infinite}
+#subtitle{margin-top:7px;font-size:12px;color:rgba(255,248,240,.4);
+  letter-spacing:3px;text-transform:uppercase;font-family:Arial,sans-serif}
+
+/* Mood grid */
+#mood-label{text-align:center;font-size:12px;color:rgba(255,248,240,.5);
+  font-family:Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+#mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.mood-btn{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:14px 10px;cursor:pointer;color:rgba(255,248,240,.6);
+  font-family:Arial,sans-serif;font-size:13px;transition:all .25s ease;text-align:center;line-height:1.6}
+.mood-btn .emoji{font-size:20px;display:block;margin-bottom:2px}
+.mood-btn .name{display:block;font-weight:500}
+.mood-btn .desc{display:block;font-size:10px;opacity:.55;font-style:italic;margin-top:2px}
+.mood-btn.span2{grid-column:span 2}
+
+/* Generate btn */
+#gen-btn{width:100%;padding:16px;border-radius:16px;border:none;
+  background:rgba(255,255,255,.07);color:rgba(255,248,240,.25);
+  font-size:15px;font-weight:700;font-family:Arial,sans-serif;
+  cursor:not-allowed;letter-spacing:.5px;margin-bottom:26px;
+  transition:all .3s ease}
+#gen-btn.ready{cursor:pointer;color:#0D0A1E;animation:pulse 3s ease-in-out infinite}
+.spinner{display:inline-block;width:17px;height:17px;
+  border:2px solid rgba(13,10,30,.25);border-top-color:#0D0A1E;
+  border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:8px}
+
+/* Card */
+#card{display:none;animation:fadeIn .55s ease;
+  background:rgba(255,255,255,.04);border-radius:20px;padding:22px 18px;
+  position:relative;overflow:hidden;border:1px solid rgba(245,166,35,.25)}
+#card .glow-bg{position:absolute;top:-40px;right:-40px;width:140px;height:140px;
+  border-radius:50%;opacity:.07;filter:blur(38px);pointer-events:none}
+
+.section-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,248,240,.38);font-family:Arial,sans-serif;margin-bottom:7px}
+#shloka-box{text-align:center;margin-bottom:18px;padding-bottom:18px;
+  border-bottom:1px solid rgba(255,255,255,.08)}
+#shloka{font-size:19px;font-weight:700;line-height:1.65;margin-bottom:5px}
+#translit{font-size:11px;color:rgba(255,248,240,.45);font-style:italic;
+  font-family:Arial,sans-serif;margin-bottom:4px}
+#meaning{font-size:13px;color:rgba(255,248,240,.6);font-family:Arial,sans-serif}
+
+#eng-box{margin-bottom:14px}
+#eng-text{font-size:14px;line-height:1.78;font-style:italic}
+
+#hin-box{background:rgba(255,255,255,.04);border-radius:12px;padding:13px;margin-bottom:16px}
+#hin-text{font-size:14px;line-height:1.75;color:rgba(255,248,240,.78)}
+
+#mantra-box{text-align:center;border-radius:12px;padding:12px;margin-bottom:16px}
+#mantra-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  font-family:Arial,sans-serif;opacity:.8;margin-bottom:4px}
+#mantra-text{font-size:17px;font-weight:700;letter-spacing:2px}
+
+#actions{display:flex;gap:10px}
+#copy-btn,#new-btn{flex:1;padding:12px;border-radius:12px;
+  font-family:Arial,sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+
+#footer{text-align:center;font-size:11px;color:rgba(255,248,240,.18);
+  font-family:Arial,sans-serif;letter-spacing:1px;margin-top:22px}
+</style>
+</head>
+<body>
+
+<!-- Particles container -->
+<div id="particles" style="position:fixed;inset:0;pointer-events:none;z-index:0"></div>
+<!-- Ambient blobs -->
+<div style="position:fixed;top:-80px;right:-80px;width:260px;height:260px;border-radius:50%;
+  background:#F5A623;opacity:.06;filter:blur(60px);pointer-events:none;z-index:0" id="blob1"></div>
+<div style="position:fixed;bottom:-60px;left:-60px;width:200px;height:200px;border-radius:50%;
+  background:#E8739A;opacity:.06;filter:blur(50px);pointer-events:none;z-index:0"></div>
+
+<div id="app">
+
+  <div id="header">
+    <div id="lotus-wrap">
+      <svg width="54" height="54" viewBox="0 0 100 100" fill="none" id="lotus-svg">
+        <ellipse cx="50" cy="70" rx="8" ry="20" fill="#F5A623" opacity=".9" transform="rotate(0 50 70)"/>
+        <ellipse cx="50" cy="70" rx="8" ry="20" fill="#F5A623" opacity=".8" transform="rotate(40 50 70)"/>
+        <ellipse cx="50" cy="70" rx="8" ry="20" fill="#F5A623" opacity=".8" transform="rotate(-40 50 70)"/>
+        <ellipse cx="50" cy="70" rx="8" ry="20" fill="#F5A623" opacity=".6" transform="rotate(80 50 70)"/>
+        <ellipse cx="50" cy="70" rx="8" ry="20" fill="#F5A623" opacity=".6" transform="rotate(-80 50 70)"/>
+        <circle cx="50" cy="58" r="10" fill="#F5A623"/>
+      </svg>
+    </div>
+    <h1 id="title">राधे राधे</h1>
+    <p id="subtitle">Daily Affirmation · भक्ति Focus</p>
+  </div>
+
+  <p id="mood-label">Aaj ka intention chuniye</p>
+  <div id="mood-grid">
+    <button class="mood-btn" data-mood="focus" data-accent="#4A9EFF" data-glow="rgba(74,158,255,0.28)">
+      <span class="emoji">🎯</span><span class="name">Focus</span><span class="desc">Ekagrata — एकाग्रता</span>
+    </button>
+    <button class="mood-btn" data-mood="peace" data-accent="#1AB5A0" data-glow="rgba(26,181,160,0.28)">
+      <span class="emoji">🕊️</span><span class="name">Peace</span><span class="desc">Shanti — शांति</span>
+    </button>
+    <button class="mood-btn" data-mood="motivation" data-accent="#FF6B35" data-glow="rgba(255,107,53,0.28)">
+      <span class="emoji">🔥</span><span class="name">Shakti</span><span class="desc">Urja — ऊर्जा</span>
+    </button>
+    <button class="mood-btn" data-mood="gratitude" data-accent="#E8739A" data-glow="rgba(232,115,154,0.28)">
+      <span class="emoji">🙏</span><span class="name">Gratitude</span><span class="desc">Dhanyata — धन्यता</span>
+    </button>
+    <button class="mood-btn span2" data-mood="love" data-accent="#F5A623" data-glow="rgba(245,166,35,0.28)">
+      <span class="emoji">💛</span><span class="name">Bhakti</span><span class="desc">Prem — प्रेम</span>
+    </button>
+  </div>
+
+  <button id="gen-btn" disabled>🪷 Aaj ka Affirmation Lao</button>
+
+  <div id="card">
+    <div class="glow-bg" id="card-glow"></div>
+    <div id="shloka-box">
+      <p id="shloka" class="section-label" style="margin-bottom:5px"></p>
+      <p id="translit"></p>
+      <p id="meaning"></p>
+    </div>
+    <div id="eng-box">
+      <p class="section-label">Your Affirmation</p>
+      <p id="eng-text"></p>
+    </div>
+    <div id="hin-box">
+      <p class="section-label">हिंदी में</p>
+      <p id="hin-text"></p>
+    </div>
+    <div id="mantra-box">
+      <p id="mantra-label">🕉️ Aaj ka Mantra</p>
+      <p id="mantra-text"></p>
+    </div>
+    <div id="actions">
+      <button id="copy-btn">📋 Copy</button>
+      <button id="new-btn">🔄 Naya Lao</button>
+    </div>
+  </div>
+
+  <p id="footer">🪷 Radha Ki Kripa Sada Rahe 🪷</p>
+</div>
+
+<script>
+// ── Particles ──
+const pWrap = document.getElementById('particles');
+for(let i=0;i<20;i++){
+  const d = document.createElement('div');
+  const sz = Math.random()*3+1;
+  Object.assign(d.style,{
+    position:'absolute',
+    left:Math.random()*100+'%', top:Math.random()*100+'%',
+    width:sz+'px', height:sz+'px', borderRadius:'50%',
+    background:'#F5A623', opacity:'0.35',
+    animation:`float ${Math.random()*4+4}s ease-in-out ${Math.random()*4}s infinite alternate`
+  });
+  d.classList.add('particle');
+  pWrap.appendChild(d);
+}
+
+// ── State ──
+let selectedMood = null;
+let accent = '#F5A623';
+let glow   = 'rgba(245,166,35,0.28)';
+let lastAffirmation = null;
+
+// ── Mood selection ──
+document.querySelectorAll('.mood-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mood-btn').forEach(b => {
+      b.style.background = 'rgba(255,255,255,.04)';
+      b.style.border     = '1.5px solid rgba(255,255,255,.1)';
+      b.style.color      = 'rgba(255,248,240,.6)';
+      b.style.fontWeight = '400';
+    });
+    selectedMood = btn.dataset.mood;
+    accent       = btn.dataset.accent;
+    glow         = btn.dataset.glow;
+
+    btn.style.background  = glow.replace('0.28','0.35');
+    btn.style.border      = `1.5px solid ${accent}`;
+    btn.style.color       = accent;
+    btn.style.fontWeight  = '700';
+
+    // Update colours everywhere
+    updateAccent();
+    document.getElementById('card').style.display = 'none';
+
+    const gb = document.getElementById('gen-btn');
+    gb.classList.add('ready');
+    gb.disabled = false;
+    gb.style.background = `linear-gradient(135deg,${accent},${accent}99)`;
+    gb.style.color      = '#0D0A1E';
+    gb.style.setProperty('--glow', glow);
+  });
+});
+
+function updateAccent(){
+  document.getElementById('lotus-svg').querySelectorAll('ellipse,circle')
+    .forEach(el=>el.setAttribute('fill',accent));
+  document.getElementById('title').style.background =
+    `linear-gradient(135deg,${accent},#FFF8F0,${accent})`;
+  document.getElementById('title').style.backgroundSize = '200% auto';
+  document.getElementById('title').style.webkitBackgroundClip = 'text';
+  document.getElementById('title').style.webkitTextFillColor  = 'transparent';
+  document.querySelectorAll('.particle').forEach(p=>p.style.background=accent);
+  document.getElementById('blob1').style.background = accent;
+}
+
+// ── Generate ──
+async function generate(){
+  if(!selectedMood) return;
+  const gb = document.getElementById('gen-btn');
+  gb.innerHTML = '<span class="spinner"></span>Awaiting divine guidance…';
+  gb.disabled  = true;
+
+  const prompt = `You are a wise spiritual guide inspired by the devotion of Radha and the Bhakti tradition. Generate a beautiful affirmation for someone seeking ${selectedMood}.
+
+Return ONLY a JSON object (no markdown, no backticks) with this exact structure:
+{
+  "shloka": "A short Sanskrit shloka or Hindi doha (1-2 lines)",
+  "transliteration": "Roman transliteration",
+  "meaning": "English meaning (1 sentence)",
+  "affirmation": "Personal affirmation in English (2-3 sentences) inspired by Radha's devotion",
+  "hindi_affirmation": "Same affirmation in Hindi (2-3 sentences)",
+  "mantra": "A short 3-5 word repeat mantra"
+}`;
+
+  let data = null;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6', max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const json = await res.json();
+    const raw  = (json.content||[]).map(c=>c.text||'').join('');
+    data = JSON.parse(raw.replace(/```json|```/g,'').trim());
+  } catch(e){
+    data = {
+      shloka:'राधे राधे जप मन मेरे',
+      transliteration:'Radhe Radhe jap man mere',
+      meaning:'Chant Radhe\'s name, O my heart',
+      affirmation:'You carry divine light within you. Every breath is a step toward your highest self. Trust the path unfolding before you.',
+      hindi_affirmation:'तुम्हारे भीतर दिव्य प्रकाश है। हर श्वास तुम्हें तुम्हारे श्रेष्ठ स्वरूप की ओर ले जाती है।',
+      mantra:'Radhe, I am divine'
+    };
+  }
+
+  lastAffirmation = data;
+  showCard(data);
+
+  gb.innerHTML = '🪷 Aaj ka Affirmation Lao';
+  gb.disabled  = false;
+  gb.style.background = `linear-gradient(135deg,${accent},${accent}99)`;
+}
+
+function showCard(d){
+  document.getElementById('shloka').textContent   = d.shloka;
+  document.getElementById('shloka').style.color   = accent;
+  document.getElementById('translit').textContent = d.transliteration;
+  document.getElementById('meaning').textContent  = d.meaning;
+  document.getElementById('eng-text').textContent = `"${d.affirmation}"`;
+  document.getElementById('hin-text').textContent = `"${d.hindi_affirmation}"`;
+
+  const mb = document.getElementById('mantra-box');
+  mb.style.background = `linear-gradient(135deg,${accent}22,${accent}0f)`;
+  mb.style.border     = `1px solid ${accent}30`;
+  document.getElementById('mantra-label').style.color = accent;
+  document.getElementById('mantra-text').textContent  = d.mantra;
+  document.getElementById('mantra-text').style.color  = accent;
+
+  document.getElementById('card-glow').style.background = accent;
+  document.getElementById('card').style.borderColor      = accent+'40';
+
+  const cb = document.getElementById('copy-btn');
+  cb.style.border = `1px solid ${accent}50`;
+  cb.style.color  = accent;
+  const nb = document.getElementById('new-btn');
+  nb.style.background = accent+'1A';
+  nb.style.color      = accent;
+
+  document.getElementById('card').style.display = 'block';
+}
+
+document.getElementById('gen-btn').addEventListener('click', generate);
+document.getElementById('new-btn').addEventListener('click', generate);
+document.getElementById('copy-btn').addEventListener('click', ()=>{
+  if(!lastAffirmation) return;
+  const t = `✨ ${lastAffirmation.shloka}\n\n"${lastAffirmation.affirmation}"\n\n🕉️ Mantra: ${lastAffirmation.mantra}`;
+  navigator.clipboard?.writeText(t);
+  const cb = document.getElementById('copy-btn');
+  cb.textContent = '✅ Copied!';
+  setTimeout(()=>cb.textContent='📋 Copy', 2200);
+});
+</script>
+</body>
+  </html>
+  
